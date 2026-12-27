@@ -159,7 +159,8 @@ namespace LivrariaApi.Services
         public string GerarTokenJWT(Usuario usuario)
         {
             // Obter chave secreta da configuração ou usar chave padrão
-            var chaveSecreta = _configuration["JwtSettings:SecretKey"] ?? "MinhaChaveSecretaSuperSeguraParaJWT2024!@#$%";
+            var chaveSecreta = _configuration["JwtSettings:SecretKey"] is { Length: >= 32 } k ? k
+            : throw new InvalidOperationException("Defina JwtSettings:SecretKey com 32+ caracteres (appsettings.Development.json, user-secrets ou variável de ambiente JwtSettings__SecretKey).");
             // Converter a chave para array de bytes usando codificação ASCII
             var key = Encoding.ASCII.GetBytes(chaveSecreta);
 

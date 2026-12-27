@@ -111,7 +111,8 @@ builder.Services.AddSwaggerGen(c =>
 });
 
 // Configuração da autenticação JWT
-var jwtSecretKey = builder.Configuration["JwtSettings:SecretKey"] ?? "MinhaChaveSecretaSuperSeguraParaJWT2024!@#$%";
+var jwtSecretKey = builder.Configuration["JwtSettings:SecretKey"] is { Length: >= 32 } k ? k
+            : throw new InvalidOperationException("Defina JwtSettings:SecretKey com 32+ caracteres (appsettings.Development.json, user-secrets ou variável de ambiente JwtSettings__SecretKey).");
 var key = Encoding.ASCII.GetBytes(jwtSecretKey);
 
 builder.Services.AddAuthentication(options =>

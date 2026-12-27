@@ -1,121 +1,58 @@
-# SuperHero API
+# Livraria API
 
-Uma API RESTful desenvolvida em ASP.NET Core 6.0 para gerenciar informações de super-heróis.
+API REST em **ASP.NET Core** para cadastro de livros, com autenticação **JWT**, perfis de acesso e **Entity Framework Core** com migrações. Trabalho da disciplina de Arquitetura de Desenvolvimento de APIs do curso de Análise e Desenvolvimento de Sistemas (UNINTER, 2025).
 
-## 📋 Descrição
+## O que tem
 
-Este projeto é uma API web que permite criar, ler, atualizar e deletar (CRUD) informações de super-heróis. Foi desenvolvido como parte do curso de Análise e Desenvolvimento de Sistemas (ADS) na disciplina de Arquitetura de Desenvolvimento de APIs.
+- **CRUD de livros:** título, autor, ano, editora e cidade.
+- **Contas de usuário:** cadastro e login com senha guardada como hash HMAC-SHA512 com salt, e token JWT na resposta.
+- **Perfis:** rotas protegidas com `[Authorize]` e uma rota só para administradores (`[Authorize(Roles = "admin")]`).
+- **EF Core:** migrações versionadas no repositório, com SQLite por padrão; o pacote do SQL Server já está no projeto para trocar o provedor.
+- **Swagger** com botão de autorização por token.
 
-## 🚀 Tecnologias Utilizadas
+## Endpoints
 
-- **ASP.NET Core 6.0** - Framework web
-- **Entity Framework Core** - ORM para acesso a dados
-- **SQL Server** - Banco de dados
-- **Swagger/OpenAPI** - Documentação da API
-- **CORS** - Política de compartilhamento de recursos
+| Método e rota | Acesso | O que faz |
+|---|---|---|
+| `GET /api/Livros` | público | lista os livros |
+| `POST /api/Livros` | público | cadastra um livro |
+| `PUT /api/Livros` | público | atualiza um livro |
+| `DELETE /api/Livros/{id}` | público | remove um livro |
+| `POST /api/Auth/registrar` | público | cria uma conta |
+| `POST /api/Auth/login` | público | devolve o token JWT |
+| `GET /api/Auth/perfil` | logado | dados da conta atual |
+| `GET /api/Auth/{id}` | logado | busca uma conta |
+| `DELETE /api/Auth/deletar-conta` | logado | apaga a própria conta |
+| `GET /api/Auth/usuarios` | admin | lista as contas |
+| `/api/MeusDados` | público | CRUD de exemplo pedido no enunciado do trabalho |
 
-## 📁 Estrutura do Projeto
+## Como rodar
 
-```
-LivrariaApi/
-├── Controllers/           # Controladores da API
-│   └── SuperHeroController.cs
-├── Data/                 # Contexto do banco de dados
-│   └── DataContext.cs
-├── Models/               # Modelos de dados
-│   ├── SuperHero.cs
-│   └── Employee.cs
-├── Dependencies/         # Injeção de dependências
-│   └── Dependencia_obj.cs
-└── Program.cs           # Configuração da aplicação
-```
+Pré-requisito: [.NET SDK](https://dotnet.microsoft.com/download) e a ferramenta `dotnet-ef`.
 
-## 🛠️ Funcionalidades
-
-- ✅ CRUD completo de Super-Heróis
-- ✅ Configuração CORS
-- ✅ Documentação Swagger
-- ✅ Injeção de Dependência
-- ✅ Entity Framework com SQL Server
-
-## 📦 Como Executar
-
-### Pré-requisitos
-
-- .NET 6.0 SDK
-- SQL Server (Local ou Azure)
-- Visual Studio 2022 ou VS Code
-
-### Passos para execução
-
-1. Clone o repositório:
 ```bash
-git clone <url-do-repositorio>
+git clone https://github.com/lucasmsorrentino/LivrariaApi.git
 cd LivrariaApi
-```
-
-2. Configure a string de conexão no `appsettings.json`:
-```json
-{
-  "ConnectionStrings": {
-    "DefaultConnection": "sua-connection-string-aqui"
-  }
-}
-```
-
-3. Execute as migrações do banco de dados:
-```bash
 dotnet ef database update
-```
-
-4. Execute a aplicação:
-```bash
 dotnet run
 ```
 
-5. Acesse a documentação Swagger em: `https://localhost:5001/swagger`
+O Swagger abre em `/swagger`. Em desenvolvimento, a chave do JWT vem de `appsettings.Development.json`. Em produção, defina a sua com 32 caracteres ou mais:
 
-## 🔗 Endpoints da API
-
-### SuperHero
-
-- `GET /api/superhero` - Lista todos os super-heróis
-- `GET /api/superhero/{id}` - Busca um super-herói por ID
-- `POST /api/superhero` - Cria um novo super-herói
-- `PUT /api/superhero/{id}` - Atualiza um super-herói
-- `DELETE /api/superhero/{id}` - Remove um super-herói
-
-## 📝 Modelo de Dados
-
-### SuperHero
-```csharp
-{
-  "id": 1,
-  "nome": "Superman",
-  "primeiroNome": "Clark",
-  "ultimoNome": "Kent",
-  "lugar": "Metropolis"
-}
+```bash
+dotnet user-secrets set "JwtSettings:SecretKey" "<sua-chave-longa>"
+# ou a variável de ambiente JwtSettings__SecretKey
 ```
 
-## 🤝 Contribuição
+## Estrutura
 
-Este é um projeto acadêmico, mas contribuições são bem-vindas! Sinta-se à vontade para:
+```
+Controllers/   LivrosController, AuthController, MeusDadosController
+Services/      AuthService (hash de senha e geração do token)
+Models/        Usuario e DTOs, MeusDados
+Data/          DataContext (EF Core)
+Migrations/    histórico do banco
+Livro.cs       entidade principal
+```
 
-1. Fazer fork do projeto
-2. Criar uma branch para sua feature (`git checkout -b feature/AmazingFeature`)
-3. Commit suas mudanças (`git commit -m 'Add some AmazingFeature'`)
-4. Push para a branch (`git push origin feature/AmazingFeature`)
-5. Abrir um Pull Request
-
-## 📄 Licença
-
-Este projeto está sob licença MIT. Veja o arquivo [LICENSE](LICENSE) para mais detalhes.
-
-## 👨‍💻 Autor
-
-Desenvolvido como parte do curso de ADS - Arquitetura de Desenvolvimento de APIs.
-
----
-
-⭐ Se este projeto te ajudou, não esqueça de dar uma estrela!
+O código é comentado linha a linha, como pedia a disciplina; o resumo está em [DOCUMENTACAO_COMPLETA.md](DOCUMENTACAO_COMPLETA.md).
